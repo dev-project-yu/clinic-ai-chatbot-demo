@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Clinic AI 상담</title>
+<style>
+:root{--navy:#14213d;--ink:#1f2937;--mut:#6b7280;--line:#e7e5ef;--bg:#f7f5fa;--rose:#c2417a;--rose2:#f9e6ef;--mint:#0f8f6f;--mint2:#e1f5ee;--amber:#b7791f;--amber2:#fdf2dc;--blue:#3b5bdb;--blue2:#e7ecfd}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Malgun Gothic","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:13px;width:1600px;height:900px;overflow:hidden}
+.view{display:none;height:900px}
+body.v-console .console,body.v-dash .dash,body.v-zh .zh,body.v-cover .cover{display:flex}
+/* shell */
+.shell{flex-direction:column}
+.top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:18px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#d9487f,#8b5cf6);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.tenant{color:var(--mut);padding-left:18px;border-left:1px solid var(--line)}
+.top .sp{flex:1}
+.chan{display:flex;gap:6px}
+.chan span{font-size:11px;padding:4px 8px;border-radius:20px;background:#f3f4f6;color:#374151;display:flex;align-items:center;gap:5px}
+.chan span:before{content:"";width:6px;height:6px;border-radius:50%;background:#10b981}
+.demo{font-size:10px;font-weight:700;color:var(--amber);background:var(--amber2);padding:3px 8px;border-radius:20px;border:1px solid #f3d9a4}
+.me{width:32px;height:32px;border-radius:50%;background:var(--rose2);color:var(--rose);display:grid;place-items:center;font-weight:700;font-size:11px}
+.body{flex:1;display:flex;min-height:0}
+.side{width:84px;background:var(--navy);display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:4px}
+.side div{width:68px;padding:10px 0;border-radius:10px;color:#aab3c8;font-size:11px;text-align:center}
+.side div b{display:block;font-size:17px;margin-bottom:3px;font-weight:400}
+.side .on{background:#24345a;color:#fff}
+.main{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.kpi small{color:var(--mut);font-size:11.5px}
+.kpi strong{display:block;font-size:22px;margin-top:3px}
+.kpi em{font-style:normal;font-size:11px;color:var(--mint)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.ch{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.ch h3{font-size:14px}
+.ch .sp{flex:1}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;white-space:nowrap}
+.t-rose{background:var(--rose2);color:var(--rose)}.t-mint{background:var(--mint2);color:var(--mint)}.t-amber{background:var(--amber2);color:var(--amber)}.t-blue{background:var(--blue2);color:var(--blue)}.t-gray{background:#f1f2f4;color:#4b5563}
+/* console */
+.cols{flex:1;display:grid;grid-template-columns:300px 1fr 360px;gap:14px;min-height:0}
+.inbox{overflow:hidden}
+.it{padding:11px 16px;border-bottom:1px solid #f0eef4;display:flex;gap:10px}
+.it.sel{background:#fbf3f7;box-shadow:inset 3px 0 var(--rose)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.it .tx{flex:1;min-width:0}
+.it .r1{display:flex;gap:6px;align-items:center}
+.it .r1 b{font-size:12.5px}
+.it .r1 small{margin-left:auto;color:var(--mut);font-size:10.5px}
+.it p{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 4px}
+.it .tg{display:flex;gap:4px}
+.chat{display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:10px;overflow:hidden;background:#fcfbfd}
+.m{max-width:72%;padding:10px 13px;border-radius:14px;line-height:1.55;font-size:12.8px}
+.m.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.b .who{font-size:10.5px;color:var(--rose);font-weight:700;margin-bottom:3px}
+.m table{border-collapse:collapse;margin:7px 0 4px;width:100%}
+.m td{padding:4px 6px;border-top:1px solid #f0eef4;font-size:12px}
+.m td:last-child{text-align:right;font-weight:700}
+.m th{font-size:10.5px;color:var(--mut);font-weight:600;text-align:left;padding:2px 6px}.m th:not(:first-child),.m td:not(:first-child){text-align:right;white-space:nowrap}.m td s{color:#9ca3af;font-weight:400}.m td.ev{color:var(--rose);font-weight:800}.src{margin-top:7px;padding-top:6px;border-top:1px dashed #eadbe3;font-size:10.5px;color:#7c6f86}.src b{color:var(--blue);font-weight:600}
+.evt{margin-top:6px;background:#fdf0f6;color:var(--rose);border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:700}
+.note{font-size:10.5px;color:var(--mut);margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{border:1px solid #e4c3d3;color:var(--rose);background:#fff;padding:5px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.chips span.pick{background:var(--rose);color:#fff;border-color:var(--rose)}
+.sys{align-self:center;font-size:11px;color:var(--mut);background:#f1eff5;padding:4px 10px;border-radius:20px}
+.inp{border-top:1px solid var(--line);padding:11px 14px;display:flex;gap:8px;align-items:center}
+.inp div{flex:1;background:#f6f5f8;border-radius:10px;padding:10px 12px;color:#9ca3af}
+.inp button{border:0;background:var(--rose);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;font-family:inherit}
+.sum{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sec{padding:12px 16px;border-bottom:1px solid #f0eef4}
+.sec h4{font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:7px}
+.kv{display:grid;grid-template-columns:78px 1fr;row-gap:6px;font-size:12.5px}
+.kv span{color:var(--mut)}
+.score{display:flex;align-items:center;gap:10px}
+.score b{font-size:26px;color:var(--rose)}
+.bar{height:7px;background:#f1eff5;border-radius:9px;flex:1;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f0a1c2,var(--rose));border-radius:9px}
+.guard{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;margin-bottom:6px}
+.guard i{font-style:normal;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10px;flex:none;margin-top:1px}
+.btns{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.btn{border-radius:10px;padding:10px;text-align:center;font-weight:700;font-size:12.5px;border:1px solid var(--line);background:#fff}
+.btn.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* dash */
+.g2{flex:1;display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.pad{padding:14px 16px}
+.hours{display:flex;align-items:flex-end;gap:5px;height:230px;padding:6px 0 0}
+.hours div{flex:1;background:#d9dcef;border-radius:4px 4px 0 0;position:relative}
+.hours div.n{background:linear-gradient(180deg,#d9487f,#f0a1c2)}
+.hl{display:flex;justify-content:space-between;color:var(--mut);font-size:10.5px;margin-top:6px}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rank{display:flex;flex-direction:column;gap:9px}
+.rank>div{display:grid;grid-template-columns:18px 1fr 120px 38px;align-items:center;gap:8px;font-size:12.5px}
+.rank em{font-style:normal;color:var(--mut);font-weight:700}
+.rank b{text-align:right;font-size:12px}
+.lang{display:flex;flex-direction:column;gap:10px}
+.lang>div{display:grid;grid-template-columns:62px 1fr 34px;gap:8px;align-items:center;font-size:12.5px}
+.flow{display:flex;flex-direction:column;gap:0}
+.st{display:flex;gap:11px;position:relative;padding-bottom:12px}
+.st:not(:last-child):after{content:"";position:absolute;left:11px;top:24px;bottom:2px;width:2px;background:#ece7f1}
+.st i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--rose2);color:var(--rose);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.st b{font-size:12.5px;display:block}
+.st small{color:var(--mut);font-size:11.5px}
+.kb div{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f3f1f6;font-size:12.5px}
+.kb div:last-child{border:0}
+.kb .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;flex:none}
+.kb small{margin-left:auto;color:var(--mut);font-size:11px}
+.sw{width:30px;height:17px;border-radius:9px;background:var(--mint);position:relative;flex:none;margin-left:auto}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+/* zh */
+.zh{background:linear-gradient(135deg,#fbeff5,#efeefb);align-items:center;justify-content:center;gap:46px}
+.zh .intro{width:330px}
+.zh .intro h1{font-size:30px;line-height:1.35;color:var(--navy)}
+.zh .intro p{color:#4b5563;font-size:14px;line-height:1.7;margin-top:14px}
+.langs{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.langs span{background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:20px;font-weight:700;font-size:12.5px}
+.langs span.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.phone{width:380px;height:800px;background:#111;border-radius:46px;padding:12px;box-shadow:0 30px 60px rgba(20,33,61,.25)}
+.scr{background:#fff;border-radius:36px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:30px 18px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.ph i{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#d9487f,#8b5cf6);color:#fff;font-style:normal;display:grid;place-items:center;font-weight:700;font-size:12px}
+.ph b{display:block;font-size:14px}.ph small{color:var(--mint);font-size:11px}
+.scr .msgs{padding:14px;gap:9px}
+.scr .m{max-width:84%;font-size:12.8px}
+.staff{width:520px;height:800px;display:flex;flex-direction:column;overflow:hidden}
+.tr{padding:12px 16px;border-bottom:1px solid #f0eef4;font-size:12.5px;line-height:1.55}
+.tr small{display:block;color:var(--mut);font-size:10.5px;margin-bottom:3px}
+.tr .o{color:#4b5563}
+.tr .k{margin-top:4px;color:var(--ink);font-weight:600}
+/* cover */
+.cover{width:960px;height:960px;background:var(--navy);color:#fff;flex-direction:column;padding:70px 70px 0;position:relative;overflow:hidden}
+.cover .k1{font-size:20px;color:#f0a1c2;font-weight:700;letter-spacing:1px}
+.cover h1{font-size:62px;line-height:1.2;margin-top:18px}
+.cover p{font-size:22px;color:#c5cbe0;margin-top:20px;line-height:1.6}
+.cover .pills{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.cover .pills span{border:1px solid #3c4d78;padding:9px 16px;border-radius:30px;font-size:18px;color:#e5e7f2}
+.cover .shot{position:absolute;left:70px;right:70px;bottom:-30px;height:400px;background:#fff;border-radius:20px 20px 0 0;padding:22px;display:flex;gap:14px}
+.cover .shot .m{font-size:19px;max-width:88%;padding:14px 18px}.cover .shot .who{font-size:14px}.cover .shot td{font-size:17px;padding:7px 8px}.cover .shot .evt{font-size:15px}.cover .shot .chips span{font-size:15px;padding:8px 14px}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. 상담 콘솔 ============ -->
+<div class="view shell console">
+  <div class="top">
+    <div class="logo"><i>AI</i>Clinic AI 상담</div>
+    <div class="tenant">데모 피부과 · 상담실</div>
+    <div class="sp"></div>
+    <div class="chan"><span>카카오톡 채널</span><span>네이버 톡톡</span><span>인스타그램 DM</span><span>홈페이지</span><span>WeChat · LINE</span></div>
+    <span class="demo">DEMO</span><div class="me">상담</div>
+  </div>
+  <div class="body">
+    <div class="side"><div class="on"><b>💬</b>실시간 상담</div><div><b>📅</b>예약</div><div><b>👤</b>고객</div><div><b>📚</b>시술 정보</div><div><b>📊</b>통계</div><div><b>⚙️</b>설정</div></div>
+    <div class="main">
+      <div class="kpis">
+        <div class="kpi"><small>오늘 문의</small><strong>128건</strong><em>▲ 18% 지난주 대비</em></div>
+        <div class="kpi"><small>AI 자동 응대 비율</small><strong>82%</strong><em>상담실 이관 23건</em></div>
+        <div class="kpi"><small>상담 → 예약 전환</small><strong>31.4%</strong><em>▲ 6.2%p</em></div>
+        <div class="kpi"><small>야간·휴무일 문의 응대</small><strong>47건</strong><em>놓친 문의 0건</em></div>
+        <div class="kpi"><small>평균 첫 응답</small><strong>3초</strong><em>기존 평균 2시간 40분</em></div>
+      </div>
+      <div class="cols">
+        <div class="card inbox">
+          <div class="ch"><h3>상담 목록</h3><span class="sp"></span><span class="tag t-rose">이관 요청 2</span></div>
+          <div class="it sel"><div class="av" style="background:#f9e6ef;color:#c2417a">이</div><div class="tx"><div class="r1"><b>이**님</b><span class="tag t-gray">카카오톡</span><small>방금</small></div><p>눈밑 필러 종류랑 이벤트 가격 알려주세요</p><div class="tg"><span class="tag t-mint">예약 진행중</span><span class="tag t-blue">KO</span></div></div></div>
+          <div class="it"><div class="av" style="background:#e7ecfd;color:#3b5bdb">王</div><div class="tx"><div class="r1"><b>王**</b><span class="tag t-gray">WeChat</span><small>2분</small></div><p>水光针一次需要多长时间？下周三可以吗</p><div class="tg"><span class="tag t-mint">AI 응대중</span><span class="tag t-blue">ZH → KO 번역</span></div></div></div>
+          <div class="it"><div class="av" style="background:#fdf2dc;color:#b7791f">박</div><div class="tx"><div class="r1"><b>박**님</b><span class="tag t-gray">네이버 톡톡</span><small>5분</small></div><p>지난주 레이저 받았는데 붉은기가 아직…</p><div class="tg"><span class="tag t-rose">상담실 이관</span><span class="tag t-amber">시술 후 문의</span></div></div></div>
+          <div class="it"><div class="av" style="background:#e1f5ee;color:#0f8f6f">さ</div><div class="tx"><div class="r1"><b>さ**様</b><span class="tag t-gray">LINE</span><small>12분</small></div><p>ボトックスの予約を変更したいです</p><div class="tg"><span class="tag t-mint">변경 완료</span><span class="tag t-blue">JA</span></div></div></div>
+          <div class="it"><div class="av" style="background:#f1f2f4;color:#4b5563">최</div><div class="tx"><div class="r1"><b>최**님</b><span class="tag t-gray">인스타 DM</span><small>18분</small></div><p>여드름 흉터 상담 가능한가요? 주말 진료…</p><div class="tg"><span class="tag t-mint">예약 완료</span></div></div></div>
+          <div class="it"><div class="av" style="background:#f9e6ef;color:#c2417a">김</div><div class="tx"><div class="r1"><b>김**님</b><span class="tag t-gray">홈페이지</span><small>오전 2:14</small></div><p>기미 토닝 몇 회 정도 받아야 하나요?</p><div class="tg"><span class="tag t-mint">야간 자동 응대</span></div></div></div>
+          <div class="it"><div class="av" style="background:#e7ecfd;color:#3b5bdb">J</div><div class="tx"><div class="r1"><b>Jessica</b><span class="tag t-gray">홈페이지</span><small>오전 1:02</small></div><p>Do you have English-speaking staff?</p><div class="tg"><span class="tag t-blue">EN</span><span class="tag t-mint">예약 완료</span></div></div></div>
+        </div>
+
+        <div class="card chat">
+          <div class="ch"><div class="av" style="background:#f9e6ef;color:#c2417a;width:30px;height:30px">이</div><h3>이**님</h3><span class="tag t-gray">카카오톡</span><span class="tag t-blue">재방문 고객 · 3회</span><span class="sp"></span><span class="tag t-mint">● AI 응대중</span></div>
+          <div class="msgs">
+            <div class="m u">눈밑이 꺼져 보여서요. 눈밑 필러는 어떤 방법이 있고 가격이 어떻게 돼요?</div>
+            <div class="m b"><div class="who">AI 상담 · 시술 메뉴표·이벤트표 자동 조회</div>이**님, <b>눈밑 꺼짐</b>은 저희 병원에서 아래 3가지 방법으로 진행하고 있어요.
+              <table><tr><th>방법 · 재료</th><th>정가</th><th>12월 이벤트가</th></tr><tr><td>히알루론산 필러 (국산) 1cc</td><td><s>25만 원</s></td><td class="ev">19만 원</td></tr><tr><td>히알루론산 필러 (수입) 1cc</td><td><s>39만 원</s></td><td class="ev">32만 원</td></tr><tr><td>눈밑지방 재배치 (수술)</td><td>150만 원~</td><td>-</td></tr></table>
+              <div class="evt">🎁 연말 이벤트 12/15 ~ 12/31 · 1인 1회 · 첫 방문 고객</div>
+              <div class="src">📎 근거: <b>시술 메뉴표 › 눈밑</b> · <b>12월 이벤트표</b> · 최종 용량·방법은 진료 후 결정</div></div>
+            <div class="m u">수입으로 하고 싶은데 토요일도 돼요? 모자라면 다시 넣어주나요?</div>
+            <div class="m b"><div class="who">AI 상담</div>저희 병원 기준으로 안내드릴게요.<br>· 수입 필러 눈밑 시술은 <b>대표원장님 진료일</b>에만 가능 → 토요일은 오전만<br>· 시술 후 <b>2주 이내 리터치 1회 무료</b> (0.3cc까지)<br>· 원하시면 <b>녹이는 주사 무료</b> 진행
+              <div class="chips"><span>12/20 (토) 10:00</span><span class="pick">12/20 (토) 11:30</span><span>12/27 (토) 10:30</span></div>
+              <div class="src">📎 근거: <b>원장님 진료 일정표</b> · <b>필러 리터치 정책</b></div></div>
+            <div class="sys">📅 12/20 (토) 11:30 · 눈밑 필러 상담 예약 확정 · 연말 이벤트가 적용 · 전날 알림톡 예약</div>
+          </div>
+          <div class="inp"><div>상담실에서 직접 답변하기 (AI 답변 추천 3개)</div><button>보내기</button></div>
+        </div>
+
+        <div class="card sum">
+          <div class="ch"><h3>AI 상담 요약</h3><span class="sp"></span><span class="tag t-mint">자동 작성</span></div>
+          <div class="sec"><h4>고객 정보 (CRM 자동 기록)</h4>
+            <div class="kv"><span>관심 시술</span><b>눈밑 필러 (국산·수입 비교 중)</b><span>고민 부위</span><b>눈밑 꺼짐 · 그늘</b><span>적용 혜택</span><b>연말 이벤트가 (~12/31)</b><span>희망 일정</span><b>주말 오전</b><span>진료 시 확인</span><b>눈밑지방 재배치 대상 여부</b><span>지난 시술</span><b>레이저 토닝 (8월)</b></div></div>
+          <div class="sec"><h4>답변 근거 (AI가 자동 조회한 병원 자료)</h4>
+            <div class="guard"><i class="t-blue">₩</i>시술 메뉴표 › 눈밑 필러 3종 (방식·재료·정가)</div>
+            <div class="guard"><i class="t-rose">🎁</i>12월 이벤트표 › 연말 이벤트 (기간·조건)</div>
+            <div class="guard"><i class="t-mint">✚</i>원장님 진료 일정표 · 필러 리터치 정책 (병원 내규)</div></div>
+          <div class="sec"><h4>의료광고 가이드 자동 점검</h4>
+            <div class="guard"><i class="t-mint">✓</i>효과 보장·과장 표현 없음 ("100% 효과" 등 자동 차단)</div>
+            <div class="guard"><i class="t-mint">✓</i>가격은 '정가·이벤트가 + 진료 후 확정' 형식으로 안내</div>
+            
+            <div class="guard"><i class="t-amber">!</i>이벤트가는 등록된 이벤트표의 기간·조건 그대로만 안내</div></div>
+          <div class="sec"><h4>다음 자동 메시지</h4>
+            <div class="kv"><span>12/19 18:00</span><b>예약 전날 알림 + 주차 안내</b><span>시술 후 2주</span><b>경과 확인 · 재방문 안내</b></div></div>
+          <div class="btns"><div class="btn">상담실로 이관</div><div class="btn p">예약 상세 보기</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. 운영 대시보드 ============ -->
+<div class="view shell dash">
+  <div class="top">
+    <div class="logo"><i>AI</i>Clinic AI 상담</div>
+    <div class="tenant">데모 피부과 · 운영 현황 (최근 30일)</div>
+    <div class="sp"></div><span class="demo">DEMO</span><div class="me">원장</div>
+  </div>
+  <div class="body">
+    <div class="side"><div><b>💬</b>실시간 상담</div><div><b>📅</b>예약</div><div><b>👤</b>고객</div><div><b>📚</b>시술 정보</div><div class="on"><b>📊</b>통계</div><div><b>⚙️</b>설정</div></div>
+    <div class="main">
+      <div class="kpis">
+        <div class="kpi"><small>총 문의</small><strong>3,412건</strong><em>▲ 21% 전월 대비</em></div>
+        <div class="kpi"><small>AI가 끝까지 응대</small><strong>2,798건</strong><em>상담실 업무 약 82% 절감</em></div>
+        <div class="kpi"><small>AI 경유 신규 예약</small><strong>641건</strong><em>▲ 138건</em></div>
+        <div class="kpi"><small>예약 부도율 (노쇼)</small><strong>4.1%</strong><em>▼ 7.8%p 리마인드 도입 후</em></div>
+        <div class="kpi"><small>해외 고객 문의</small><strong>23%</strong><em>중국어 · 일본어 · 영어</em></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ch"><h3>시간대별 문의</h3><span class="sp"></span><span class="tag t-rose">진료시간 외 문의 38%</span></div>
+          <div class="pad"><div class="hours">
+            <div class="n" style="height:30%"></div><div class="n" style="height:22%"></div><div class="n" style="height:12%"></div><div class="n" style="height:8%"></div><div class="n" style="height:6%"></div><div class="n" style="height:9%"></div><div class="n" style="height:18%"></div><div class="n" style="height:34%"></div><div class="n" style="height:41%"></div><div style="height:52%"></div><div style="height:60%"></div><div style="height:66%"></div><div style="height:82%"></div><div style="height:58%"></div><div style="height:55%"></div><div style="height:57%"></div><div style="height:61%"></div><div style="height:70%"></div><div class="n" style="height:78%"></div><div class="n" style="height:88%"></div><div class="n" style="height:100%"></div><div class="n" style="height:92%"></div><div class="n" style="height:74%"></div><div class="n" style="height:48%"></div></div>
+            <div class="hl"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+            <div class="legend"><span><i style="background:#d9dcef"></i>진료시간</span><span><i style="background:#d9487f"></i>진료시간 외 — AI가 응대</span></div></div></div>
+        <div class="card"><div class="ch"><h3>많이 묻는 시술</h3></div>
+          <div class="pad rank">
+            <div><em>1</em>리프팅<div class="bar"><i style="width:100%"></i></div><b>612</b></div>
+            <div><em>2</em>스킨부스터<div class="bar"><i style="width:81%"></i></div><b>497</b></div>
+            <div><em>3</em>보톡스 · 필러<div class="bar"><i style="width:73%"></i></div><b>446</b></div>
+            <div><em>4</em>레이저 토닝 (기미)<div class="bar"><i style="width:58%"></i></div><b>355</b></div>
+            <div><em>5</em>여드름 · 흉터<div class="bar"><i style="width:44%"></i></div><b>271</b></div>
+            <div><em>6</em>제모<div class="bar"><i style="width:31%"></i></div><b>190</b></div></div></div>
+        <div class="card"><div class="ch"><h3>언어별 문의</h3><span class="sp"></span><span class="tag t-blue">자동 번역</span></div>
+          <div class="pad lang">
+            <div>한국어<div class="bar"><i style="width:77%;background:#14213d"></i></div><b>77%</b></div>
+            <div>中文<div class="bar"><i style="width:12%;background:#c2417a"></i></div><b>12%</b></div>
+            <div>日本語<div class="bar"><i style="width:6%;background:#8b5cf6"></i></div><b>6%</b></div>
+            <div>English<div class="bar"><i style="width:4%;background:#3b5bdb"></i></div><b>4%</b></div>
+            <div>기타<div class="bar"><i style="width:1%;background:#9ca3af"></i></div><b>1%</b></div>
+            <div class="note" style="display:block;grid-template-columns:none">고객은 자기 언어로, 상담실은 한국어로 확인합니다.</div></div></div>
+        <div class="card"><div class="ch"><h3>자동 메시지 시나리오</h3><span class="sp"></span><span class="tag t-mint">사용 중</span></div>
+          <div class="pad flow">
+            <div class="st"><i>1</i><div><b>예약 확정 즉시</b><small>예약 내용 · 오시는 길 · 주차 · 준비사항</small></div></div>
+            <div class="st"><i>2</i><div><b>방문 전날 18시</b><small>리마인드 + 변경·취소 버튼 → 노쇼 감소</small></div></div>
+            <div class="st"><i>3</i><div><b>시술 다음날</b><small>시술별 홈케어 · 주의사항 자동 안내</small></div></div>
+            <div class="st"><i>4</i><div><b>시술 후 2~4주</b><small>경과 확인 · 재방문 시기 안내</small></div></div></div></div>
+        <div class="card"><div class="ch"><h3>AI가 학습한 병원 자료</h3><span class="sp"></span><span class="tag t-gray">파일만 올리면 반영</span></div>
+          <div class="pad kb">
+            <div><span class="ic t-rose">₩</span>시술 메뉴 · 가격표 (248개 항목)<small>방식·재료별 정가</small></div>
+            <div><span class="ic t-rose">🎁</span>이번 달 이벤트표 (12/15 ~ 12/31)<small>기간 지나면 자동 종료</small></div>
+            <div><span class="ic t-blue">?</span>자주 묻는 질문 186개<small>상담 기록에서 자동 추출</small></div>
+            <div><span class="ic t-mint">✚</span>시술별 주의사항 · 홈케어 안내<small>PDF 12개</small></div>
+            <div><span class="ic t-amber">⏰</span>진료 시간 · 원장님 스케줄<small>예약 시스템 연동</small></div></div></div>
+        <div class="card"><div class="ch"><h3>안전 설정</h3></div>
+          <div class="pad kb">
+            <div>효과 보장 · 과장 표현 자동 차단<span class="sw"></span></div>
+            <div>진단 · 처방성 답변 금지 → 의료진 연결<span class="sw"></span></div>
+            <div>부작용 · 통증 호소 시 즉시 상담실 알림<span class="sw"></span></div>
+            <div>개인정보 마스킹 후 저장<span class="sw"></span></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. 다국어 (중국어) ============ -->
+<div class="view zh">
+  <div class="intro">
+    <span class="demo">DEMO</span>
+    <h1 style="margin-top:14px">多语言 AI 咨询<br>外国顾客也能<br>24小时预约</h1>
+    <p>顾客用自己的语言提问，AI 根据医院的价格表和须知即时回答并完成预约。<br>咨询室看到的是自动翻译好的韩语记录。</p>
+    <div class="langs"><span>한국어</span><span class="on">中文</span><span>English</span><span>日本語</span><span>ภาษาไทย</span><span>Tiếng Việt</span></div>
+  </div>
+  <div class="phone"><div class="scr">
+    <div class="ph"><i>AI</i><div><b>DEMO 皮肤科 · AI 咨询</b><small>● 在线 · 平均 3 秒回复</small></div></div>
+    <div class="msgs">
+      <div class="m u">你好，我下周去首尔旅游，想打水光针，你们有哪几种？多少钱？</div>
+      <div class="m b"><div class="who">AI 咨询</div>您好 😊 本院水光针有以下几种：
+        <table><tr><th>项目 · 成分</th><th>原价</th><th>活动价</th></tr><tr><td>基础水光 (玻尿酸)</td><td><s>25万</s></td><td class="ev">19万</td></tr><tr><td>三文鱼水光 (PN)</td><td><s>39万</s></td><td class="ev">32万</td></tr><tr><td>水光 + 肉毒素</td><td><s>45万</s></td><td class="ev">38万</td></tr></table>
+        <div class="evt">🎁 年末活动 12/15 ~ 12/31（单位：韩元）</div>
+        <div class="src">📎 依据：<b>本院价目表</b> · <b>12月活动表</b> · 最终以面诊为准</div></div>
+      <div class="m u">打完可以化妆吗？我第二天要拍照</div>
+      <div class="m b"><div class="who">AI 咨询</div>本院规定：术后 <b>4 小时后</b>可化淡妆，红点一般 1~2 天消退。拍照前一天做的话，可以<b>免费加做镇静面膜</b>。请选择时间：
+        <div class="chips"><span>12/23 (二) 10:00</span><span class="pick">12/24 (三) 14:30</span><span>其他时间</span></div></div>
+      <div class="sys">📅 已预约 12/24 (三) 14:30 · 活动价已适用 · 中文翻译陪同</div>
+          </div>
+    <div class="inp"><div>输入消息…</div><button>发送</button></div>
+  </div></div>
+  <div class="card staff">
+    <div class="ch"><h3>상담실 화면 · 자동 번역</h3><span class="sp"></span><span class="tag t-blue">中文 → 한국어</span></div>
+    <div class="tr"><small>고객 · 王**</small><div class="o">你好，我下周去首尔旅游，想打水光针，你们有哪几种？多少钱？</div><div class="k">다음 주 서울 여행 가는데 물광주사 받고 싶어요. 어떤 종류가 있고 얼마예요?</div></div>
+    <div class="tr"><small>AI 답변 (한국어 확인용)</small><div class="k">물광 3종 안내: 기본(HA) 19만 · 연어(PN) 32만 · 물광+보톡스 38만 (연말 이벤트가, 12/31까지). 최종 비용은 진료 후 확정.</div></div>
+    <div class="tr"><small>고객 · 王**</small><div class="o">打完可以化妆吗？我第二天要拍照</div><div class="k">시술 후 화장해도 되나요? 다음 날 사진 촬영이 있어요.</div></div>
+    <div class="tr"><small>AI 답변 (한국어 확인용)</small><div class="k">병원 규정: 4시간 후 가벼운 화장 가능, 촬영 전날 시술 시 진정 팩 무료 추가.</div></div>
+    <div class="sec" style="border-top:1px solid var(--line)"><h4>AI 상담 요약</h4>
+      <div class="kv"><span>고객</span><b>중국 관광객 · 첫 방문</b><span>관심 시술</span><b>물광주사 (기본·연어 비교)</b><span>적용 혜택</span><b>연말 이벤트가</b><span>주의 사항</span><b>다음 날 촬영 → 다운타임 상담 필요</b><span>예약</span><b>12/24 (수) 14:30 · 중국어 통역 요청</b></div></div>
+    <div class="btns"><div class="btn">통역 직원 배정</div><div class="btn p">예약 확인</div></div>
+  </div>
+</div>
+
+<!-- ============ 4. 표지 ============ -->
+<div class="view cover">
+  <div class="k1">피부과 · 성형외과 · 에스테틱</div>
+  <h1>병원 AI 상담 챗봇</h1>
+  <p>24시간 상담 · 예약 자동화 · 다국어 응대<br>카카오톡 · 네이버 톡톡 · 홈페이지 · WeChat 연동</p>
+  <div class="pills"><span>예약 전환 ↑</span><span>노쇼 ↓</span><span>야간 문의 0건 누락</span><span>中文 · EN · 日本語</span></div>
+  <div class="shot">
+    <div class="msgs" style="background:#fff;padding:0;gap:12px">
+      <div class="m u">눈밑 필러 종류랑 가격 알려주세요</div>
+      <div class="m b" style="width:88%"><div class="who">AI 상담 · 시술 메뉴표·이벤트표 자동 조회</div>
+        <table><tr><td>히알루론산 필러 (국산) 1cc</td><td><s>25만</s></td><td class="ev">19만 원</td></tr><tr><td>히알루론산 필러 (수입) 1cc</td><td><s>39만</s></td><td class="ev">32만 원</td></tr></table>
+        <div class="evt">🎁 연말 이벤트 12/15 ~ 12/31</div><div class="chips"><span>12/19 (금) 19:00</span><span class="pick">12/20 (토) 11:30</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>document.body.className='v-'+(location.hash.slice(1)||'console')</script>
+</body>
+</html>
